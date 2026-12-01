@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.fitness.kyser",
+      "sha256_cert_fingerprints": [
+        "C2:27:BD:76:4F:43:B6:81:15:B6:D0:33:9C:40:C3:C6:1F:E3:ED:D4:4A:C2:6D:AA:AD:5A:99:D9:FD:CA:AB:12"
+      ]
+    }
+  }
+]

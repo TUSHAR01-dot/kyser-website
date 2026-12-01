@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kyser Runner Profile</title>
+  <meta name="description" content="View runner profile, stats, and recent runs on Kyser." />
+  <meta name="theme-color" content="#0B0B0C" />
+  <link rel="icon" href="/logo.png" />
+  <style>
+    :root {
+      --bg: #0B0B0C;
+      --surface: #141417;
+      --surface-hi: #1B1B20;
+      --border: #26262C;
+      --border-hi: #33333A;
+      --violet: #9D4EDD;
+      --neon: #C77DFF;
+      --amber: #EAB308;
+      --text: #F4F4F5;
+      --soft: #C4C4CC;
+      --muted: #8B8B95;
+      --dim: #52525B;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(157, 78, 221, 0.22), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 2.4px;
+    }
+
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .top-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--neon), var(--violet), #3A1F63);
+      flex-shrink: 0;
+    }
+
+    .avatar-ring.paid {
+      background: linear-gradient(135deg, var(--amber), #FDE047, #854D0E);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface-hi);
+      border: 3px solid var(--surface);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--neon);
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tier-badge {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: #1B1128;
+      color: var(--neon);
+      border: 1px solid rgba(199, 125, 255, 0.5);
+      white-space: nowrap;
+    }
+
+    .tier-badge.paid {
+      background: var(--amber);
+      color: #0B0B0C;
+      border-color: var(--amber);
+    }
+
+    .id-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .display-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .handle {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon);
+      background: rgba(157, 78, 221, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: capitalize;
+    }
+
+    .sub-meta {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sub-meta a {
+      color: var(--neon);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .conn-row {
+      display: flex;
+      gap: 20px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .conn-row strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      margin-right: 4px;
+    }
+
+    .bio {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat-box {
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      margin-top: 4px;
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.985); }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--violet), var(--neon));
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--surface-hi);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+    }
+
+    .recent-wrap {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .run-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .run-date {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .run-metrics {
+      text-align: right;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+
+    .run-km {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--neon);
+    }
+
+    .run-pace {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .state-box {
+      text-align: center;
+      padding: 36px 12px;
+    }
+
+    .state-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .state-sub {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border-hi);
+      border-top-color: var(--neon);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hidden { display: none !important; }
+
+    .foot-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--dim);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/logo.png" alt="Kyser logo" onerror="this.style.display='none'" />
+      <span>KYSER</span>
+    </a>
+    <a class="top-link" href="/">HOME</a>
+  </header>
+
+  <main class="card">
+    <!-- Loading State -->
+    <section id="loadingState" class="state-box">
+      <div class="spinner"></div>
+      <div class="state-sub" style="margin-bottom: 0;">Loading runner profile...</div>
+    </section>
+
+    <!-- Not Found / Error State -->
+    <section id="errorState" class="state-box hidden">
+      <div class="state-title" id="errorTitle">Runner not found</div>
+      <div class="state-sub" id="errorSub">
+        This profile link may be incorrect or the handle has changed.
+      </div>
+      <a class="btn btn-secondary" href="/">EXPLORE KYSER</a>
+    </section>
+
+    <!-- Loaded Profile -->
+    <section id="profileState" class="hidden">
+      <div class="identity">
+        <div id="avatarRing" class="avatar-ring">
+          <div id="avatarInner" class="avatar-inner">R</div>
+          <div id="tierBadge" class="tier-badge">FREE</div>
+        </div>
+        <div class="id-text">
+          <h1 id="displayName" class="display-name">Runner</h1>
+          <div class="meta-row">
+            <span id="handleText" class="handle">@runner</span>
+            <span id="sportChip" class="chip">Running</span>
+          </div>
+          <div class="sub-meta">
+            <span id="locationText" class="hidden"></span>
+            <a id="igLink" class="hidden" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="conn-row">
+        <div><strong id="followingCount">0</strong>Following</div>
+        <div><strong id="followersCount">0</strong>Followers</div>
+      </div>
+
+      <p id="bioText" class="bio hidden"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">DISTANCE</div>
+          <div class="stat-val"><span id="statKm">0.0</span><span class="stat-unit">km</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">PUBLIC RUNS</div>
+          <div class="stat-val" id="statRuns">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">BEST PACE</div>
+          <div class="stat-val"><span id="statPace">--:--</span><span class="stat-unit">/km</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">STEPS TODAY</div>
+          <div class="stat-val" id="statSteps">0</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <a id="openAppBtn" class="btn btn-primary" href="kyser://">OPEN IN KYSER</a>
+        <a id="downloadBtn" class="btn btn-secondary" href="/">DOWNLOAD KYSER (COMING SOON)</a>
+      </div>
+
+      <div id="recentWrap" class="recent-wrap hidden">
+        <div class="section-title">RECENT PUBLIC RUNS</div>
+        <div id="recentList"></div>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot-note">Track runs, daily steps, and leaderboards on Kyser.</p>
+
+  <script>
+    // 1. Paste your Supabase URL and public anon key from src/config/supabase.ts
+    const SUPABASE_URL = 'https://ompbqqojclxwptjntgif.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tcGJxcW9qY2x4d3B0am50Z2lmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMjI4ODksImV4cCI6MjEwNzY5ODg4OX0.YnonJW_BwKiaj6QzbgHISV1IADXK3dY1AYVeQqfN-ck';
+
+    // 2. Update once your APK link or Play Store listing is live
+    const DOWNLOAD_URL = 'https://kyser.in';
+    const DOWNLOAD_LABEL = 'GET KYSER · COMING SOON ON PLAY STORE';
+
+    const HEADERS = {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function extractHandle() {
+      // Supports /u/username, /u/username/, and ?u=username for local testing
+      const match = window.location.pathname.match(/^\/u\/([^/?#]+)/i);
+      if (match && match[1]) return decodeURIComponent(match[1]).replace(/^@+/, '').trim();
+      const q = new URLSearchParams(window.location.search).get('u');
+      return q ? q.replace(/^@+/, '').trim() : '';
+    }
+
+    function getTodayIstKey() {
+      const ist = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+      const y = ist.getUTCFullYear();
+      const m = String(ist.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(ist.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function initialsOf(name) {
+      return (name || 'R')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => (w[0] ? w[0].toUpperCase() : ''))
+        .join('') || 'R';
+    }
+
+    function formatPace(minPerKm) {
+      if (!isFinite(minPerKm) || minPerKm <= 0) return '--:--';
+      const totalSec = Math.round(minPerKm * 60);
+      const mins = Math.floor(totalSec / 60);
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function formatShortDate(iso) {
+      try {
+        return new Date(iso).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+        });
+      } catch {
+        return '';
+      }
+    }
+
+    function parseContentRangeCount(res) {
+      const range = res.headers.get('content-range');
+      if (!range) return 0;
+      const total = range.split('/')[1];
+      return total && total !== '*' ? Number(total) || 0 : 0;
+    }
+
+    function showError(title, sub) {
+      $('loadingState').classList.add('hidden');
+      $('profileState').classList.add('hidden');
+      $('errorTitle').textContent = title;
+      $('errorSub').textContent = sub;
+      $('errorState').classList.remove('hidden');
+    }
+
+    async function fetchJson(path) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: HEADERS });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function fetchCount(path) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        headers: { ...HEADERS, Prefer: 'count=exact' },
+      });
+      if (!res.ok) return 0;
+      return parseContentRangeCount(res);
+    }
+
+    async function init() {
+      const rawHandle = extractHandle();
+      if (!rawHandle) {
+        showError('No runner specified', 'Open a valid profile link like kyser.in/u/username.');
+        return;
+      }
+
+      try {
+        // Select only safe public fields from profiles
+        const selectCols = [
+          'id', 'handle', 'display_name', 'first_name', 'last_name',
+          'avatar_url', 'bio', 'city', 'state', 'primary_sport',
+          'subscription_tier', 'instagram', 'ig_username'
+        ].join(',');
+
+        // Escape SQL LIKE wildcards so handles with underscores match accurately
+        const safeLike = rawHandle.replace(/[\\%_]/g, '\\$&');
+        const rows = await fetchJson(
+          `profiles?select=${selectCols}&handle=ilike.${encodeURIComponent(safeLike)}&limit=5`
+        );
+
+        const profile = Array.isArray(rows)
+          ? rows.find((r) => (r.handle || '').toLowerCase() === rawHandle.toLowerCase()) || rows[0]
+          : null;
+
+        if (!profile) {
+          showError('Runner not found', `No Kyser profile matched @${rawHandle}.`);
+          return;
+        }
+
+        const uid = encodeURIComponent(profile.id);
+        const todayIst = getTodayIstKey();
+
+        // Fetch public runs, follower counts, and today's steps in parallel
+        const [runs, followers, following, todayStepsRows] = await Promise.all([
+          fetchJson(
+            `runs?select=title,distance_km,duration_sec,ended_at,sport&user_id=eq.${uid}&visibility=eq.public&order=ended_at.desc&limit=500`
+          ).catch(() => []),
+          fetchCount(`follows?select=id&following_id=eq.${uid}&limit=1`).catch(() => 0),
+          fetchCount(`follows?select=id&follower_id=eq.${uid}&limit=1`).catch(() => 0),
+          fetchJson(
+            `daily_steps?select=steps&user_id=eq.${uid}&day_ist=eq.${todayIst}&limit=1`
+          ).catch(() => []),
+        ]);
+
+        const fullName =
+          `${profile.first_name || ''} ${profile.last_name || ''}`.trim() ||
+          profile.display_name ||
+          profile.handle ||
+          'Runner';
+        const cleanHandle = profile.handle || rawHandle;
+        const tier = (profile.subscription_tier || 'free').toLowerCase();
+        const isPaid = tier === 'basic' || tier === 'pro';
+
+        document.title = `${fullName} (@${cleanHandle}) | Kyser`;
+
+        // Avatar
+        const avatarInner = $('avatarInner');
+        if (profile.avatar_url && /^https?:\/\//i.test(profile.avatar_url)) {
+          const img = document.createElement('img');
+          img.src = profile.avatar_url;
+          img.alt = fullName;
+          img.onerror = () => { avatarInner.textContent = initialsOf(fullName); };
+          avatarInner.textContent = '';
+          avatarInner.appendChild(img);
+        } else {
+          avatarInner.textContent = initialsOf(fullName);
+        }
+
+        if (isPaid) {
+          $('avatarRing').classList.add('paid');
+          $('tierBadge').classList.add('paid');
+        }
+        $('tierBadge').textContent = tier.toUpperCase();
+
+        // Identity text
+        $('displayName').textContent = fullName;
+        $('handleText').textContent = `@${cleanHandle}`;
+        $('sportChip').textContent = profile.primary_sport || 'Running';
+
+        const loc = [profile.city, profile.state].filter(Boolean).join(', ');
+        if (loc) {
+          $('locationText').textContent = loc;
+          $('locationText').classList.remove('hidden');
+        }
+
+        const ig = (profile.instagram || profile.ig_username || '').replace(/^@+/, '').trim();
+        if (ig && /^[a-zA-Z0-9._]+$/.test(ig)) {
+          const igLink = $('igLink');
+          igLink.href = `https://instagram.com/${encodeURIComponent(ig)}`;
+          igLink.textContent = `IG @${ig}`;
+          igLink.classList.remove('hidden');
+        }
+
+        $('followersCount').textContent = followers.toLocaleString('en-IN');
+        $('followingCount').textContent = following.toLocaleString('en-IN');
+
+        if (profile.bio && profile.bio.trim()) {
+          $('bioText').textContent = profile.bio.trim();
+          $('bioText').classList.remove('hidden');
+        }
+
+        // Compute public run stats
+        let totalKm = 0;
+        let bestMinPerKm = Infinity;
+        for (const r of runs) {
+          const km = Number(r.distance_km) || 0;
+          const sec = Number(r.duration_sec) || 0;
+          totalKm += km;
+          if (km > 0.1 && sec > 0) {
+            const pace = sec / 60 / km;
+            if (pace < bestMinPerKm) bestMinPerKm = pace;
+          }
+        }
+
+        const stepsToday = Array.isArray(todayStepsRows) && todayStepsRows[0]
+          ? Number(todayStepsRows[0].steps) || 0
+          : 0;
+
+        $('statKm').textContent = totalKm.toFixed(1);
+        $('statRuns').textContent = String(runs.length);
+        $('statPace').textContent = formatPace(bestMinPerKm);
+        $('statSteps').textContent = stepsToday.toLocaleString('en-IN');
+
+        // Buttons
+        $('openAppBtn').href = `kyser://u/${encodeURIComponent(cleanHandle)}`;
+        $('downloadBtn').href = DOWNLOAD_URL;
+        $('downloadBtn').textContent = DOWNLOAD_LABEL;
+
+        // Recent 3 public runs
+        if (runs.length > 0) {
+          const list = $('recentList');
+          list.textContent = '';
+          runs.slice(0, 3).forEach((r) => {
+            const km = Number(r.distance_km) || 0;
+            const sec = Number(r.duration_sec) || 0;
+            const pace = km > 0 ? formatPace(sec / 60 / km) : '--:--';
+
+            const item = document.createElement('div');
+            item.className = 'run-item';
+
+            const left = document.createElement('div');
+            const t = document.createElement('div');
+            t.className = 'run-title';
+            t.textContent = r.title || 'Run';
+            const d = document.createElement('div');
+            d.className = 'run-date';
+            d.textContent = `${formatShortDate(r.ended_at)} · ${(r.sport || 'running')}`;
+            left.appendChild(t);
+            left.appendChild(d);
+
+            const right = document.createElement('div');
+            right.className = 'run-metrics';
+            const kmEl = document.createElement('div');
+            kmEl.className = 'run-km';
+            kmEl.textContent = `${km.toFixed(2)} km`;
+            const paceEl = document.createElement('div');
+            paceEl.className = 'run-pace';
+            paceEl.textContent = `${pace} /km`;
+            right.appendChild(kmEl);
+            right.appendChild(paceEl);
+
+            item.appendChild(left);
+            item.appendChild(right);
+            list.appendChild(item);
+          });
+          $('recentWrap').classList.remove('hidden');
+        }
+
+        $('loadingState').classList.add('hidden');
+        $('profileState').classList.remove('hidden');
+      } catch (err) {
+        console.error('[Kyser profile]', err);
+        showError('Could not load profile', 'Check your connection or try opening the link again.');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
