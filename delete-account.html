@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your Kyser account</title>
+<meta name="description" content="How to delete your Kyser account and your data, in the app or by request.">
+<style>
+  :root { color-scheme: dark; --bg:#0b0b0c; --card:#141417; --line:#26262c; --text:#f4f4f5; --muted:#9a9aa6; --accent:#c77dff; --red:#f87171; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 28px; line-height:1.2; margin: 0 0 8px; letter-spacing:-.02em; }
+  h2 { font-size: 13px; letter-spacing:.14em; text-transform: uppercase; color: var(--muted); margin: 36px 0 10px; }
+  p, li { color:#d4d4dc; }
+  .lead { color: var(--muted); margin-bottom: 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding: 20px; margin-top: 12px; }
+  ol, ul { padding-left: 20px; margin: 8px 0; }
+  code { background:#1b1b20; padding:2px 6px; border-radius:6px; font-size:.92em; }
+  label { display:block; font-size:14px; color:var(--muted); margin: 14px 0 6px; }
+  input[type=email], textarea { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:#1b1b20; color:var(--text); font:inherit; }
+  textarea { min-height: 80px; resize: vertical; }
+  button { margin-top: 16px; width:100%; padding:14px; border:0; border-radius:999px; background:#b91c1c; color:#fff; font-weight:700; letter-spacing:.06em; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .hp { position:absolute; left:-9999px; }
+  #msg { margin-top:14px; font-size:14px; }
+  #msg.ok { color:#34d399; } #msg.err { color: var(--red); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete your Kyser account</h1>
+  <p class="lead">Kyser (app id <code>com.fitness.kyser</code>) by <strong>YOUR DEVELOPER NAME</strong>. You can delete your account and the data tied to it at any time.</p>
+
+  <h2>Option 1: in the app (instant)</h2>
+  <div class="card">
+    <ol>
+      <li>Open Kyser and go to <strong>Profile</strong>.</li>
+      <li>Tap the settings icon, then scroll to <strong>More</strong>.</li>
+      <li>Tap <strong>Delete account</strong>, type <code>DELETE</code> and confirm.</li>
+    </ol>
+    <p>Your account is deleted straight away.</p>
+  </div>
+
+  <h2>Option 2: request deletion here</h2>
+  <div class="card">
+    <p>Can't open the app? Send the email address you signed up with. We will email that address to confirm it is you, then delete the account within 30 days.</p>
+    <form id="f" novalidate>
+      <label for="email">Email address of your Kyser account</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="note">Anything we should know (optional)</label>
+      <textarea id="note" maxlength="1000"></textarea>
+      <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button id="go" type="submit">REQUEST DELETION</button>
+      <div id="msg" role="status"></div>
+    </form>
+  </div>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your profile, photo and settings</li>
+    <li>All your runs, routes and activity history</li>
+    <li>Your posts, comments and kudos</li>
+    <li>Your followers, who you follow, and your messages</li>
+    <li>Your group memberships (groups you lead pass to another member, or are removed if you are the only one)</li>
+    <li>Your badges, step history and leaderboard entries</li>
+  </ul>
+
+  <h2>What we keep</h2>
+  <ul>
+    <li>Payment records, stored without your name, because tax and accounting laws require us to keep them.</li>
+    <li>Backups are overwritten on their normal schedule, so deleted data can remain in a backup for a short time before it disappears.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions? Email <a href="mailto:abdubey405@gmail.com">abdubey405@gmail.com</a>.</p>
+</main>
+
+<script>
+  // Fill these two in (Supabase dashboard > Project Settings > API). The anon key is meant to be public.
+  var SUPABASE_URL = 'https://ompbqqojclxwptjntgif.supabase.co';
+  var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tcGJxcW9qY2x4d3B0am50Z2lmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxMjI4ODksImV4cCI6MjEwNzY5ODg4OX0.YnonJW_BwKiaj6QzbgHISV1IADXK3dY1AYVeQqfN-ck';
+
+  var form = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('go');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var note = document.getElementById('note').value.trim();
+    msg.className = ''; msg.textContent = '';
+    if (document.getElementById('website').value) return;                 // bots fill the hidden field
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'err'; msg.textContent = 'Please enter a valid email address.'; return; }
+    btn.disabled = true;
+    fetch(SUPABASE_URL + '/rest/v1/account_deletion_requests', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, Prefer: 'return=minimal' },
+      body: JSON.stringify({ email: email, note: note || null })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('failed');
+      msg.className = 'ok'; msg.textContent = 'Request received. We will email you to confirm.'; form.reset();
+    }).catch(function () {
+      msg.className = 'err'; msg.textContent = 'Could not send the request. Please email support@kyser.in instead.';
+    }).finally(function () { btn.disabled = false; });
+  });
+</script>
+</body>
+</html>
