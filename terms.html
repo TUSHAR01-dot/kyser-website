@@ -68,6 +68,7 @@ h1{font-weight:800;font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1.04;letter-
 .prose strong{color:#e6e0f6;font-weight:600}
 .prose a{color:var(--p);text-decoration:underline;text-underline-offset:2px}
 .prose a:hover{color:#c4b0ff}
+.prose code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;color:#c4b0ff;background:rgba(139,92,246,.12);padding:1px 6px;border-radius:5px}
 .note{margin-top:40px;padding:18px 20px;border:1px solid rgba(139,92,246,.3);border-radius:14px;background:rgba(139,92,246,.07);font-size:.88rem;color:var(--m)}
 .note strong{color:#fff}
 
@@ -154,7 +155,7 @@ footer{position:relative;z-index:2;border-top:1px solid rgba(139,92,246,.2);padd
   <a href="index.html" class="back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back to Kyser</a>
   <span class="eyebrow">Legal</span>
   <h1>Terms of Service</h1>
-  <p class="updated">Last updated: 21 December 2026</p>
+  <p class="updated">Last updated: 26 December 2026</p>
   <hr class="rule">
 
   <div class="prose">
@@ -186,6 +187,7 @@ footer{position:relative;z-index:2;border-top:1px solid rgba(139,92,246,.2);padd
 
    <h2><span>05</span>GPS, Health Data &amp; Safety</h2>
    <p>Kyser uses your phone’s GPS and, if you connect them, Health Connect or Apple Health to record and import activities and steps. Distance, pace, calories, steps and other figures are estimates and may be wrong, and data imported from other apps depends on those apps.</p>
+   <p>To keep your daily step total accurate while the app is closed, Kyser on Android also reads today’s step count from Health Connect periodically in the background using the Android background health-read permission (<code>android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND</code>). Only the Steps data type is read, at roughly a one-hour interval, and nothing is written back to Health Connect. You can turn this off at any time in Health Connect; Kyser then stops reading in the background and your count refreshes only when you open the app.</p>
    <p><strong>Kyser is not a medical device and does not give medical advice.</strong> Talk to a qualified professional before starting a new fitness programme. You exercise at your own risk. Stay aware of your surroundings, follow traffic rules, and do not use your phone in a way that puts you in danger. Background GPS can use a lot of battery.</p>
    <p>How we handle this data is explained in the <a href="privacy.html">Privacy Policy</a>. A public activity shows its route to other people, so choose private for activities that start or end near your home or workplace.</p>
 

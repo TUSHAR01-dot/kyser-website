@@ -68,6 +68,7 @@ h1{font-weight:800;font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1.04;letter-
 .prose strong{color:#e6e0f6;font-weight:600}
 .prose a{color:var(--p);text-decoration:underline;text-underline-offset:2px}
 .prose a:hover{color:#c4b0ff}
+.prose code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;color:#c4b0ff;background:rgba(139,92,246,.12);padding:1px 6px;border-radius:5px}
 .note{margin-top:40px;padding:18px 20px;border:1px solid rgba(139,92,246,.3);border-radius:14px;background:rgba(139,92,246,.07);font-size:.88rem;color:var(--m)}
 .note strong{color:#fff}
 
@@ -154,11 +155,11 @@ footer{position:relative;z-index:2;border-top:1px solid rgba(139,92,246,.2);padd
   <a href="index.html" class="back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Back to Kyser</a>
   <span class="eyebrow">Legal</span>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 21 December 2026</p>
+  <p class="updated">Last updated: 26 December 2026</p>
   <hr class="rule">
 
   <div class="prose">
-   <p>Kyser is a running, walking and cycling app. This policy explains what we collect, why we collect it, who can see it and the controls you have. It covers the Kyser app on Android and iPhone and the website at kyser.in. Kyser is operated by <strong>Abhinav Dubey and Tushar Saini from Yamunanaar, Haryana India</strong> (“Kyser”, “we”, “us”).</p>
+   <p>Kyser is a running, walking and cycling app. This policy explains what we collect, why we collect it, who can see it and the controls you have. It covers the Kyser app on Android and iPhone and the website at kyser.in. Kyser is operated by <strong>Abhinav Dubey and Tushar Saini from Yamunanagar, Haryana India</strong> (“Kyser”, “we”, “us”).</p>
 
    <h2><span>01</span>Information We Collect</h2>
    <ul>
@@ -176,6 +177,7 @@ footer{position:relative;z-index:2;border-top:1px solid rgba(139,92,246,.2);padd
     <li>To record and show your activities, stats, streaks and badges.</li>
     <li>To build leaderboards (India, state and district), the daily steps board, clan totals and rank badges.</li>
     <li>To import the workouts you choose and to count your daily steps.</li>
+    <li>To keep your daily step total current in the background while the app is closed, so leaderboards and step history stay accurate.</li>
     <li>To run social features such as following, kudos, comments, messages, groups and clans.</li>
     <li>To send reminders and notifications you have switched on, such as streak reminders, post-run prompts and weekly recaps.</li>
     <li>To process payments and unlock the plan you bought.</li>
@@ -193,9 +195,10 @@ footer{position:relative;z-index:2;border-top:1px solid rgba(139,92,246,.2);padd
    </ul>
 
    <h2><span>04</span>Health Data (Health Connect and Apple Health)</h2>
-   <p>Connecting Health Connect or Apple Health is optional and works only with your permission. Kyser asks to <strong>read</strong> your steps and, if you use Import runs, your workouts and routes. Kyser never writes data back to them.</p>
+   <p>Connecting Health Connect or Apple Health is optional and works only with your permission. Kyser asks to <strong>read</strong> your steps and, if you use Import runs, your workouts and routes. On Android, Kyser also asks for the background health-read permission so your daily step total can stay up to date while the app is closed. Kyser never writes data back to Health Connect or Apple Health.</p>
    <ul>
     <li><strong>What we do with it:</strong> show your steps and goal, count you on the daily steps board, and save the workouts you pick as Kyser activities.</li>
+    <li><strong>Background reading of steps (Android only):</strong> to keep your daily step total accurate when the app is closed, Kyser reads today’s step count from Health Connect periodically in the background using the Android background health-read permission (<code>android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND</code>). This reads only the <strong>Steps</strong> data type, runs roughly once every 60 minutes (Android’s WorkManager minimum interval), and stores only the resulting daily step total with your Kyser account. Nothing is written to Health Connect. You can turn this off at any time in Health Connect; Kyser then stops reading in the background and your count refreshes only when you open the app.</li>
     <li><strong>What we do not do:</strong> we do not sell this data, use it for advertising or marketing, or use it for credit, insurance or employment decisions. We share it only as described in section 05.</li>
     <li><strong>Visibility:</strong> your daily step count is saved to your account and appears on the All-India steps board to other users, together with your name, photo and city.</li>
     <li><strong>Control:</strong> you can withdraw access at any time in Health Connect or in the Apple Health app. Kyser then stops reading new data. Data already saved stays until you delete it or your account.</li>
